@@ -2,21 +2,19 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { storesApi, productsApi, categoriesApi } from '../../lib/api'
-import { useAuth } from '../../contexts/AuthContext'
 import { Store, Plus, Minus, ShoppingCart, Check } from 'lucide-react'
-import { Product, OrderCustomization } from '../../types'
+import type { Product, OrderCustomization } from '../../types'
 
 export function StoreDetailPage() {
   const { storeId } = useParams<{ storeId: string }>()
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [cart, setCart] = useState<{
     product: Product
     quantity: number
     customizations: OrderCustomization[]
   }[]>([])
-  const [showCustomization, setShowCustomization] = useState<Product | null>(null)
+  const [_showCustomization, setShowCustomization] = useState<Product | null>(null)
 
   const { data: store } = useQuery({
     queryKey: ['store', storeId],
@@ -38,7 +36,7 @@ export function StoreDetailPage() {
 
   const allCategories = categories?.data || []
   const filteredProducts = selectedCategory
-    ? products?.data.filter((p) => p.category === selectedCategory)
+    ? (products?.data || []).filter((p) => p.category === selectedCategory)
     : products?.data || []
 
   const addToCart = (product: Product, quantity = 1, customizations: OrderCustomization[] = []) => {

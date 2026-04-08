@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { User, AuthState } from '../types'
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
+import type { User, AuthState } from '../types'
 import { auth, setToken, clearToken, getToken } from '../lib/insforge'
 
 interface AuthContextType extends AuthState {
@@ -32,14 +32,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       // Get current user from InsForge
       setToken(authToken)
-      const { data } = await auth.getUser()
+      const { data } = await auth.getCurrentUser()
       if (data?.user) {
         const insforgeUser = data.user
         setUser({
           id: insforgeUser.id,
           email: insforgeUser.email || '',
-          name: insforgeUser.name || insforgeUser.email?.split('@')[0] || '',
-          image: insforgeUser.image || undefined,
+          name: insforgeUser.profile?.name || insforgeUser.email?.split('@')[0] || '',
+          image: insforgeUser.profile?.avatar_url || undefined,
           role: 'client', // Default role, admin set via admin table
           createdAt: insforgeUser.createdAt || new Date().toISOString(),
         })
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, password: string) => {
     setIsLoading(true)
     try {
-      const { data } = await auth.signIn({ email, password })
+      const { data } = await auth.signInWithPassword({ email, password })
       if (data?.accessToken) {
         setTokenState(data.accessToken)
         setToken(data.accessToken)
@@ -70,11 +70,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (email: string, password: string, name: string) => {
     setIsLoading(true)
     try {
-      const { data } = await auth.signUp({ 
-        email, 
-        password, 
+      const { data } = await auth.signUp({
+        email,
+        password,
         name,
-        options: { emailRedirectTo: window.location.origin }
+        redirectTo: window.location.origin,
       })
       if (data?.accessToken) {
         setTokenState(data.accessToken)
@@ -89,10 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = () => {
     auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-        scopes: ['email', 'profile'],
-      }
+      redirectTo: `${window.location.origin}/auth/callback`,
     })
   }
 

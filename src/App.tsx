@@ -79,7 +79,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 }
 
 function AppRoutes() {
-  const { isAdmin } = useAuth()
+  useAuth()
 
   return (
     <Routes>

@@ -1,13 +1,13 @@
-import { InsForge } from '@insforge/sdk'
+import InsForgeClient from '@insforge/sdk'
 
 // InsForge client configuration
 // API: https://b86wubxp.us-east.insforge.app
-export const insforge = new InsForge({
+export const insforge = new InsForgeClient({
   baseUrl: import.meta.env.VITE_INSFORGE_URL || 'https://b86wubxp.us-east.insforge.app',
-  apiKey: import.meta.env.VITE_INSFORGE_API_KEY || '',
+  anonKey: import.meta.env.VITE_INSFORGE_API_KEY || '',
 })
 
-export const api = insforge.client
+export const api = insforge.getHttpClient()
 export const auth = insforge.auth
 
 // Helper to get auth token

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { storesApi } from '../lib/api'
+import { storesApi } from '../../lib/api'
 import { Store, ArrowRight, MapPin, Clock } from 'lucide-react'
 
 export function HomePage() {

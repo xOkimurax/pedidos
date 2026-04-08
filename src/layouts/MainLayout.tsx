@@ -1,6 +1,6 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { ShoppingCart, Store, ClipboardList, User, Menu, X, LogOut } from 'lucide-react'
+import { ShoppingCart, Store, ClipboardList, Menu, X, LogOut } from 'lucide-react'
 import { useState } from 'react'
 
 export function MainLayout() {

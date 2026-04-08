@@ -1,36 +1,46 @@
 import { api } from './insforge'
-import { 
-  Store, Product, ProductCategory, Order, OrderItem, 
+import type {
+  Store, Product, ProductCategory, Order,
   OrderStatus, PaymentMethod, Review, PaginatedResponse,
   OrderCustomization
 } from '../types'
+
+// Helper: convert params object to Record<string, string>
+function toParams(obj?: Record<string, unknown>): Record<string, string> | undefined {
+  if (!obj) return undefined
+  const result: Record<string, string> = {}
+  for (const [k, v] of Object.entries(obj)) {
+    if (v != null) result[k] = String(v)
+  }
+  return Object.keys(result).length ? result : undefined
+}
 
 // ============================================
 // STORES
 // ============================================
 export const storesApi = {
   list: async (params?: { page?: number; limit?: number; isActive?: boolean }) => {
-    const { data } = await api.get('/rest/stores', { params })
-    return data as PaginatedResponse<Store>
+    const data = await api.get<PaginatedResponse<Store>>('/rest/stores', { params: toParams(params as Record<string, unknown>) })
+    return data
   },
 
   get: async (id: string) => {
-    const { data } = await api.get(`/rest/stores/${id}`)
-    return data as { data: Store }
+    const data = await api.get<{ data: Store }>(`/rest/stores/${id}`)
+    return data
   },
 
   create: async (store: Partial<Store>) => {
-    const { data } = await api.post('/rest/stores', [store])
-    return data as { data: Store }
+    const data = await api.post<{ data: Store }>('/rest/stores', [store])
+    return data
   },
 
   update: async (id: string, store: Partial<Store>) => {
-    const { data } = await api.patch(`/rest/stores/${id}`, store)
-    return data as { data: Store }
+    const data = await api.patch<{ data: Store }>(`/rest/stores/${id}`, store)
+    return data
   },
 
   delete: async (id: string) => {
-    const { data } = await api.delete(`/rest/stores/${id}`)
+    const data = await api.delete(`/rest/stores/${id}`)
     return data
   },
 }
@@ -39,34 +49,34 @@ export const storesApi = {
 // PRODUCTS
 // ============================================
 export const productsApi = {
-  list: async (params?: { 
-    storeId?: string; 
-    category?: string; 
+  list: async (params?: {
+    storeId?: string;
+    category?: string;
     isAvailable?: boolean;
-    page?: number; 
-    limit?: number 
+    page?: number;
+    limit?: number
   }) => {
-    const { data } = await api.get('/rest/products', { params })
-    return data as PaginatedResponse<Product>
+    const data = await api.get<PaginatedResponse<Product>>('/rest/products', { params: toParams(params as Record<string, unknown>) })
+    return data
   },
 
   get: async (id: string) => {
-    const { data } = await api.get(`/rest/products/${id}`)
-    return data as { data: Product }
+    const data = await api.get<{ data: Product }>(`/rest/products/${id}`)
+    return data
   },
 
   create: async (product: Partial<Product>) => {
-    const { data } = await api.post('/rest/products', [product])
-    return data as { data: Product }
+    const data = await api.post<{ data: Product }>('/rest/products', [product])
+    return data
   },
 
   update: async (id: string, product: Partial<Product>) => {
-    const { data } = await api.patch(`/rest/products/${id}`, product)
-    return data as { data: Product }
+    const data = await api.patch<{ data: Product }>(`/rest/products/${id}`, product)
+    return data
   },
 
   delete: async (id: string) => {
-    const { data } = await api.delete(`/rest/products/${id}`)
+    const data = await api.delete(`/rest/products/${id}`)
     return data
   },
 }
@@ -76,22 +86,22 @@ export const productsApi = {
 // ============================================
 export const categoriesApi = {
   list: async (params?: { storeId?: string }) => {
-    const { data } = await api.get('/rest/categories', { params })
-    return data as PaginatedResponse<ProductCategory>
+    const data = await api.get<PaginatedResponse<ProductCategory>>('/rest/categories', { params: toParams(params as Record<string, unknown>) })
+    return data
   },
 
   create: async (category: Partial<ProductCategory>) => {
-    const { data } = await api.post('/rest/categories', [category])
-    return data as { data: ProductCategory }
+    const data = await api.post<{ data: ProductCategory }>('/rest/categories', [category])
+    return data
   },
 
   update: async (id: string, category: Partial<ProductCategory>) => {
-    const { data } = await api.patch(`/rest/categories/${id}`, category)
-    return data as { data: ProductCategory }
+    const data = await api.patch<{ data: ProductCategory }>(`/rest/categories/${id}`, category)
+    return data
   },
 
   delete: async (id: string) => {
-    const { data } = await api.delete(`/rest/categories/${id}`)
+    const data = await api.delete(`/rest/categories/${id}`)
     return data
   },
 }
@@ -107,13 +117,13 @@ export const ordersApi = {
     page?: number
     limit?: number
   }) => {
-    const { data } = await api.get('/rest/orders', { params })
-    return data as PaginatedResponse<Order>
+    const data = await api.get<PaginatedResponse<Order>>('/rest/orders', { params: toParams(params as Record<string, unknown>) })
+    return data
   },
 
   get: async (id: string) => {
-    const { data } = await api.get(`/rest/orders/${id}`)
-    return data as { data: Order }
+    const data = await api.get<{ data: Order }>(`/rest/orders/${id}`)
+    return data
   },
 
   create: async (order: {
@@ -128,17 +138,17 @@ export const ordersApi = {
     paymentMethod: PaymentMethod
     notes?: string
   }) => {
-    const { data } = await api.post('/rest/orders', [order])
-    return data as { data: Order }
+    const data = await api.post<{ data: Order }>('/rest/orders', [order])
+    return data
   },
 
   updateStatus: async (id: string, status: OrderStatus) => {
-    const { data } = await api.patch(`/rest/orders/${id}`, { status })
-    return data as { data: Order }
+    const data = await api.patch<{ data: Order }>(`/rest/orders/${id}`, { status })
+    return data
   },
 
   cancel: async (id: string, reason?: string) => {
-    const { data } = await api.post(`/rest/orders/${id}/cancel`, { reason })
+    const data = await api.post(`/rest/orders/${id}/cancel`, { reason })
     return data
   },
 }
@@ -148,13 +158,13 @@ export const ordersApi = {
 // ============================================
 export const reviewsApi = {
   list: async (params?: { storeId?: string; orderId?: string; page?: number; limit?: number }) => {
-    const { data } = await api.get('/rest/reviews', { params })
-    return data as PaginatedResponse<Review>
+    const data = await api.get<PaginatedResponse<Review>>('/rest/reviews', { params: toParams(params as Record<string, unknown>) })
+    return data
   },
 
   create: async (review: { orderId: string; rating: number; comment?: string }) => {
-    const { data } = await api.post('/rest/reviews', [review])
-    return data as { data: Review }
+    const data = await api.post<{ data: Review }>('/rest/reviews', [review])
+    return data
   },
 }
 
@@ -163,17 +173,17 @@ export const reviewsApi = {
 // ============================================
 export const reportsApi = {
   salesSummary: async (params?: { storeId?: string; from?: string; to?: string }) => {
-    const { data } = await api.get('/rest/reports/sales-summary', { params })
+    const data = await api.get('/rest/reports/sales-summary', { params: toParams(params as Record<string, unknown>) })
     return data
   },
 
   ordersByStatus: async (params?: { storeId?: string }) => {
-    const { data } = await api.get('/rest/reports/orders-by-status', { params })
+    const data = await api.get('/rest/reports/orders-by-status', { params: toParams(params as Record<string, unknown>) })
     return data
   },
 
   topProducts: async (params?: { storeId?: string; limit?: number }) => {
-    const { data } = await api.get('/rest/reports/top-products', { params })
+    const data = await api.get('/rest/reports/top-products', { params: toParams(params as Record<string, unknown>) })
     return data
   },
 }
